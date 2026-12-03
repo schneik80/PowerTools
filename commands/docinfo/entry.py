@@ -23,7 +23,7 @@ from .._electronics_panels import (
     remove_from_electronics_panels,
 )
 from ..partnumber_shared import mfgdm_props
-from . import mfgdm_status
+from . import location, mfgdm_status
 
 app = adsk.core.Application.get()
 ui = app.userInterface
@@ -123,10 +123,25 @@ def _design_of(doc):
         return None
 
 
-def _drawing_mfgdm(doc, hub) -> tuple[str, bool]:
+def _load_hub_projects():
+    """Make Fusion load every hub's project list.
+
+    A document that lives outside the Data Panel's active hub does not resolve
+    its project until this has happened (see location.py). Only called when
+    the project read has already failed.
+    """
+    hubs = adsk.core.Application.get().data.dataHubs
+    for i in range(hubs.count):
+        try:
+            _ = hubs.item(i).dataProjects.count
+        except Exception:
+            ptutil.log(f"{CMD_NAME}: dataProjects failed for hub {i} - ignoring")
+
+
+def _drawing_mfgdm(doc, hub_mfgdm_id: str) -> tuple[str, bool]:
     """MFGDM block for a drawing: the DrawingItem, then its source design."""
     item = mfgdm_status.item_summary(
-        mfgdm_props.gql, hub.mfgdmId or "", doc.dataFile.id or ""
+        mfgdm_props.gql, hub_mfgdm_id, doc.dataFile.id or ""
     )
 
     source_name = source_lineage = ""
@@ -181,28 +196,22 @@ def command_execute(args: adsk.core.CommandCreatedEventArgs):
         mTitle = f"{title_name} Document Info"
 
         # The document's own hub, not the Data Panel's active one: MFGDM needs
-        # this hub's mfgdmId, and the two can differ.
-        hub = data_file.parentProject.parentHub
-        docHub = hub.id
-        docHubName = hub.name
-
-        docProject = data_file.parentProject.id
-        docProjectName = data_file.parentProject.name
-
-        docFolder = data_file.parentFolder.id
-        if data_file.parentFolder.isRoot:
+        # this hub's mfgdmId, and the two can differ. Each value is read on its
+        # own -- Fusion can fail to resolve a readable file's project
+        # (InternalValidationError : res, see location.py).
+        where = location.read_location(data_file, prime=_load_hub_projects)
+        hub = where["hub"]
+        hubMfgdmId = (hub.mfgdmId or "") if hub is not None else ""
+        if where["folder_is_root"]:
             docFolderName = "Project Root"
         else:
-            docFolderName = data_file.parentFolder.name
+            docFolderName = location.shown(where["folder_name"])
+        docPath = where["path"]
+        if not where["path_complete"]:
+            docPath = f"... / {docPath}"
+        if location.incomplete(where):
+            ptutil.log(f"{CMD_NAME}: location only partly resolved: {where}")
 
-        rootTest = data_file.parentFolder
-        docPath = f"{data_file.parentFolder.name}"
-        while not rootTest.isRoot:
-            nextFolder = rootTest.parentFolder.name
-            docPath = f"{nextFolder} / {docPath}"
-            rootTest = rootTest.parentFolder
-
-        docPath = f"{docPath} / {data_file.name}"
         docID = data_file.id
         docName = data_file.name
         docVersion = data_file.versionNumber
@@ -213,12 +222,12 @@ def command_execute(args: adsk.core.CommandCreatedEventArgs):
         appVersionBuild = app.version
 
         resultString = (
-            f"<b>Team HUB Name:</b> {docHubName} <br>"
-            f"<b>Team HUB ID:</b> {docHub} <p>"
-            f"<b>Project Name:</b> {docProjectName} <br>"
-            f"<b>Project ID:</b> {docProject} <p>"
+            f"<b>Team HUB Name:</b> {location.shown(where['hub_name'])} <br>"
+            f"<b>Team HUB ID:</b> {location.shown(where['hub_id'])} <p>"
+            f"<b>Project Name:</b> {location.shown(where['project_name'])} <br>"
+            f"<b>Project ID:</b> {location.shown(where['project_id'])} <p>"
             f"<b>Parent Folder Name:</b> {docFolderName} <br>"
-            f"<b>Parent Folder ID:</b> {docFolder} <p>"
+            f"<b>Parent Folder ID:</b> {location.shown(where['folder_id'])} <p>"
             f"<b>Path:</b> {docPath} <p>"
             f"<b>Document Name:</b> {docName} <br>"
             f"<b>Document ID:</b> {docID}<br>"
@@ -234,11 +243,11 @@ def command_execute(args: adsk.core.CommandCreatedEventArgs):
         adsk.doEvents()
         try:
             if is_drawing:
-                mfgdmHtml, mfgdmWarn = _drawing_mfgdm(doc, hub)
+                mfgdmHtml, mfgdmWarn = _drawing_mfgdm(doc, hubMfgdmId)
             elif is_ecad:
                 mfgdmHtml, mfgdmWarn = mfgdm_status.render_file(
                     mfgdm_status.item_summary(
-                        mfgdm_props.gql, hub.mfgdmId or "", data_file.id or ""
+                        mfgdm_props.gql, hubMfgdmId, data_file.id or ""
                     )
                 )
             else:
@@ -252,7 +261,9 @@ def command_execute(args: adsk.core.CommandCreatedEventArgs):
         resultString += mfgdmHtml
 
         VersionMigration = doc.version != app.version
-        messageIcon = 3 if (VersionMigration or mfgdmWarn) else 2
+        messageIcon = (
+            3 if (VersionMigration or mfgdmWarn or location.incomplete(where)) else 2
+        )
 
         if VersionMigration:
             mTitle = f"{title_name} Document Info - Document will migrate on save"

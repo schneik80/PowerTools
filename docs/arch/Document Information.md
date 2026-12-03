@@ -7,9 +7,9 @@
 | **Command ID** | `PTND_docinfo` |
 | **Registry** | module `docinfo`, group `document` (`Document Tools`); enabled by default; not beta |
 | **UI location** | Design workspace → Tools tab → shared "Power Tools" panel (`config.my_panel_id`) via `_ui_bootstrap.get_power_tools_panel()`; and Drawing workspace → `FusionDocTab` → "Power Tools" panel (`config.drawing_panel_id`) via `_drawing_panel`, after Assign Drawing Number; and the four electronics panels (project, Schematic Editor, PCB Editor, 3D PCB) via [`_electronics_panels`](architecture.md#_electronics_panels); promoted button everywhere |
-| **Files** | `commands/docinfo/entry.py`; `mfgdm_status.py` (adsk-free: MFGDM queries, summaries, dialog HTML); `resources/` (16/32/64 px light + dark icons; `docinfo.idraw` is the design source and is stripped from the release zip) |
+| **Files** | `commands/docinfo/entry.py`; `location.py` (adsk-free: guarded hub / project / folder / path reads); `mfgdm_status.py` (adsk-free: MFGDM queries, summaries, dialog HTML); `resources/` (16/32/64 px light + dark icons; `docinfo.idraw` is the design source and is stripped from the release zip) |
 | **Shared helpers** | [`_ui_bootstrap.get_power_tools_panel`](architecture.md#_ui_bootstrap); [`_drawing_panel`](architecture.md#_drawing_panel); [`_electronics_panels`](architecture.md#_electronics_panels); [`partnumber_shared.mfgdm_props.gql`](architecture.md#partnumber_shared) (the `mfgdm://v3` transport); [`ptutil.add_handler`](architecture.md#event_utils); [`ptutil.require_document`, `document_required_message`, `log`, `handle_error`](architecture.md#general_utils) |
-| **Tests** | `tests/test_docinfo_mfgdm_status.py`; `tests/test_release_build.py`; `tests/test_command_contract.py` |
+| **Tests** | `tests/test_docinfo_location.py`; `tests/test_docinfo_mfgdm_status.py`; `tests/test_release_build.py`; `tests/test_command_contract.py` |
 
 ## Purpose
 
@@ -23,12 +23,12 @@ Shows the cloud data identifiers behind the active design or drawing — hub, pr
 - `command_execute(args)`:
   1. `doc = ptutil.require_document(CMD_NAME, "document", saved=True)` is `None` → return (see [Document preconditions](architecture.md#document-preconditions)).
   2. `isinstance(doc, adsk.drawing.DrawingDocument)` picks the drawing branch, `isinstance(doc, (adsk.electron.EcadDesignDocument, SchematicDocument, BoardDocument))` the electronics branch. Otherwise `_design_of(doc)` (`products.itemByProductType("DesignProductType")`); `None` → the standard "needs a design open" message.
-  3. Title from `doc.name` (drawing) or `design.rootComponent.name`. Hub from `dataFile.parentProject.parentHub` — the document's own hub — then project, folder (`"Project Root"` when `isRoot`), the `parentFolder` walk to `A / B / C / <file name>`, `dataFile.id/.name/.versionNumber/.latestVersionNumber/.description`, `doc.version` and `app.version`.
+  3. Title from `doc.name` (drawing) or `design.rootComponent.name`. `location.read_location(data_file, prime=_load_hub_projects)` reads the document's own hub, project, folder (`"Project Root"` when `isRoot`) and the `parentFolder` walk to `A / B / C / <file name>`, each value on its own: the project comes from `dataFile.parentProject`, else `parentFolder.parentProject`; if neither resolves, `_load_hub_projects()` touches `dataProjects.count` on every `app.data.dataHubs` entry and the read is retried once. A value that still fails is `None` and renders as `location.UNAVAILABLE`; a walk that stops before the root prefixes the path with `...`; `location.incomplete()` raises the icon to the warning one and logs the dict. No value is ever taken from the Data Panel's active hub or project. Then `dataFile.id/.name/.versionNumber/.latestVersionNumber/.description`, `doc.version` and `app.version`.
   4. MFGDM block, under `progressBar.showBusy` with one `adsk.doEvents()`:
      - Design (including a 3D PCB): `mfgdm_status.model_summary(gql, mfgdm_props.design_model_id(design))` → `render_design`.
-     - Electronics project / schematic / 2D PCB: `item_summary(gql, hub.mfgdmId, dataFile.id)` → `render_file`.
+     - Electronics project / schematic / 2D PCB: `item_summary(gql, hub.mfgdmId, dataFile.id)` → `render_file` (an unresolved hub passes `""`, which yields `no_local_id`, for drawings too).
      - Drawing (`_drawing_mfgdm`): `item_summary(gql, hub.mfgdmId, dataFile.id)`; then `documentReferences.item(0)`: its `dataFile.name/.id`, and — only if `referencedDocument` is already loaded — `model_summary` of that design, else a `NOT_LOADED` summary. `render_drawing` adds the mismatch warning when `source_mismatch(ref.dataFile.id, tipDrawing.model.designItem.id)`.
-  5. `ui.messageBox(text, title, 0, icon)`: icon `3` when the builds differ or the MFGDM block warns, else `2`; a build difference also changes the title and appends the migration warning.
+  5. `ui.messageBox(text, title, 0, icon)`: icon `3` when the builds differ, the MFGDM block warns or the location is incomplete, else `2`; a build difference also changes the title and appends the migration warning.
   Exceptions → `ptutil.handle_error(CMD_NAME, show_message_box=True)`.
 - `command_destroy(args)`: drops `local_handlers`.
 
@@ -52,6 +52,7 @@ Model-id reads happen in `execute`, never `commandCreated` (234b043).
 
 ## Tests
 
+- `tests/test_docinfo_location.py` — a healthy nested file, a file in the project root, the recorded failure (project and `isRoot` raise, folder id and name read), the folder fallback, the prime hook (once, only when the project is missing, swallowed when it raises), a folder cycle, and that `None` never reaches the dialog.
 - `tests/test_docinfo_mfgdm_status.py` — summaries of the live-recorded `DrawingItem`, `BasicItem` and `Model` answers, null and partly-null answers, no query without a local id, the transport-error path, the mismatch rule (only a provable disagreement), the warn flag per status, HTML escaping.
 - `tests/test_release_build.py` — pins that `commands/docinfo/resources/docinfo.idraw` is excluded from the release zip.
 - `tests/test_command_contract.py` — registry row, `CMD_Description`, docs pair, `CMD_ID` shape.
@@ -60,6 +61,7 @@ The icon set is not pinned in `tests/test_command_icons.py` (it is the `placehol
 
 ## Learnings
 
+- **`DataFile.parentProject` raises for a document outside the active hub.** With "Front Shock Shaft" (hub ADSK-Schneik) active while the Data Panel showed another hub, `DataFile.parentProject`, `DataFolder.parentProject` (`InternalValidationError : res`) and `DataFolder.isRoot` (`: group`) all raised; `id` and `name` of file and folder read fine. After a script enumerated `app.data.dataHubs` and each hub's `dataProjects`, the folder's `parentProject` and `isRoot` resolved in the same session while `DataFile.parentProject` kept raising (Fusion MCP, ADSKMVG91G2F5W, production 2707.1.23, 2026-12-03). That the enumeration is what unblocked it is inferred from the before/after, not isolated.
 - **Electronics files are MFGDM `BasicItem`s.** The project, schematic and 2D PCB resolve through `item(hubId, itemId)` like a drawing, but carry only a file record; the 3D PCB is a `DesignItem` whose `rootDataComponent` is populated (ADSKMVG91G2F5W, pre-production 2706.0.116, 2026-10-02).
 
 - **A drawing has no local MFGDM id.** `DrawingDocument` adds only `.drawing`; `Drawing` adds `exportManager`, `activeSheet`, `documentSettings`. `DataHub.mfgdmId` plus `DataFile.id` into `item(hubId, itemId)` is the way in (probed with the Fusion MCP on ADSKMVG91G2F5W, pre-production, 2026-10-01).

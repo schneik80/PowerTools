@@ -40,6 +40,8 @@ When a reference will not resolve, a teammate cannot see a file, or support asks
 | Version comment | The comment typed at the last save |
 | Fusion build | The build that saved this version |
 
+Fusion sometimes cannot work out the hub or project of a document that is stored in a different hub from the one the Data Panel is showing. The command then asks Fusion to load every hub's project list and tries again. A value it still cannot read is shown as *unavailable* with a warning icon, a path that could not be followed to the project root starts with `...`, and every other identifier is shown as usual.
+
 ### MFGDM
 
 For a **design**:

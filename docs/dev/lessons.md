@@ -462,6 +462,20 @@ changed signature, not the infinite loop. A test for an unbounded loop has to be
 shown to actually not terminate before the fix (`timeout 15 ...; exit 124`) and
 to terminate after it.
 
+**`DataFile.parentProject` raises `InternalValidationError : res` for a
+document outside the Data Panel's active hub.** Document Information died on
+its first hub read for a saved, fully loaded design (ADSKMVG91G2F5W, macOS,
+production 2707.1.23, 2026-12-03): the file lived in one hub, the Data Panel
+showed another. `DataFolder.parentProject` raised the same and
+`DataFolder.isRoot` raised `: group`, while `id`/`name` of the file and folder
+read. After `app.data.dataHubs` and each hub's `dataProjects` had been
+enumerated, the *folder's* `parentProject` and `isRoot` resolved;
+`DataFile.parentProject` still raised. Read location values one at a time, go
+through the folder when the file fails, prime the hubs' project lists before
+giving up, and show "unavailable" rather than substituting the active hub or
+project. Do not walk every project's folders to look for a match: that probe
+blocked Fusion's main thread for minutes. -- `commands/docinfo/location.py`
+
 **`app.data.activeProject` raises `InternalValidationError('id.size()')` when
 the Data Panel has no project in context.** Because a raise inside a palette's
 `incomingFromHTML` handler is swallowed by DEBUG-gated `handle_error`, this

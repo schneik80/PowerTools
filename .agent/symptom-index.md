@@ -61,6 +61,7 @@ A native fault means **no Python exception**. Read the CER stack
 | Symptom | Cause | Do this |
 |---|---|---|
 | `InternalValidationError('id.size()')` | `app.data.activeProject` raises when the Data Panel has no project in context | Go through `cache_utils.get_active_project()` / `resolve_target_folder()` (`7535954`) |
+| `InternalValidationError : res` from `DataFile.parentProject` (or `: group` from `DataFolder.isRoot`) | The document is in a hub other than the Data Panel's active one and Fusion has not loaded that hub's projects | Read through `commands/docinfo/location.read_location()`: folder fallback, prime `dataHubs[*].dataProjects`, never substitute the active hub (`docs/dev/lessons.md`) |
 | MFGDM GraphQL returns nothing / wrong hub | Used `app.data.activeHub.id` | Use `component.hub.id` (`urn:adsk...`); model-id access must not run from `commandCreated` (`234b043`) |
 | "Invalid characters" logged on every launch | A Fusion ID contains a hyphen | Fusion IDs use `_` only (`6789216`) |
 | A workspace lookup by ID fails | The ID is unpublished or guessed | Probe candidates and log what resolved. Animation is internally `Publisher3DEnvironment` (`af05499`) |
