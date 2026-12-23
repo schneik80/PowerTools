@@ -42,6 +42,23 @@ if PT_PKG not in sys.modules:
     sys.modules[PT_PKG] = _root
 
 
+class _AdskStub(MagicMock):
+    """A ``MagicMock`` whose attributes survive ``monkeypatch``.
+
+    A plain mock makes an attribute up when it is read and keeps it outside its
+    ``__dict__``. Newer pytest (seen with 9.2) looks only in the ``__dict__`` for
+    the value to put back, finds none, and *deletes* the attribute when a test
+    ends; a mock remembers a deletion, so every later test fails with
+    ``has no attribute 'get'``. Storing what was read in the ``__dict__`` lets
+    the same object be put back. Children are of this class too.
+    """
+
+    def __getattr__(self, name):
+        value = super().__getattr__(name)
+        self.__dict__[name] = value
+        return value
+
+
 class _AdskStubFinder(importlib.abc.MetaPathFinder, importlib.abc.Loader):
     """Fabricate any ``adsk`` / ``adsk.*`` module as a MagicMock package.
 
@@ -57,7 +74,7 @@ class _AdskStubFinder(importlib.abc.MetaPathFinder, importlib.abc.Loader):
         return None
 
     def create_module(self, spec):
-        module = MagicMock(name=spec.name)
+        module = _AdskStub(name=spec.name)
         module.__path__ = []  # mark as a package so ``import adsk.x`` proceeds
         return module
 
