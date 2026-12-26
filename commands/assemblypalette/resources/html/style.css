@@ -1,15 +1,17 @@
-/* Theme variables — mirror Assembly Builder's palette for visual consistency. */
+/* Theme variables. The dark set is sampled from Fusion's own UI so the page is
+   seamless with the palette frame around it: --bg-primary is the frame and
+   command-dialog background, --bg-input the document tab strip. */
 :root {
-    --bg-primary: #2A3442;
-    --bg-panel: #323E50;
-    --bg-card: #2f3a4a;
-    --bg-input: #1e2a38;
-    --bg-hover: #3a4658;
-    --border-color: #4a5568;
-    --border-strong: #5a6678;
+    --bg-primary: #3C4454;
+    --bg-panel: #3C4454;
+    --bg-card: #3C4454;
+    --bg-input: #202831;
+    --bg-hover: #4a5364;
+    --border-color: #596573;
+    --border-strong: #75818f;
     --text-primary: #ffffff;
-    --text-secondary: #a0aec0;
-    --text-muted: #718096;
+    --text-secondary: #c5cdd8;
+    --text-muted: #a9b4c2;
     --accent: #0696d7;
     --accent-hover: #0aa3e8;
     --warning: #d69e2e;
@@ -20,7 +22,7 @@ body.light {
     --bg-primary: #f4f4f4;
     --bg-panel: #ffffff;
     --bg-card: #ffffff;
-    --bg-input: #f0f0f0;
+    --bg-input: #ffffff;
     --bg-hover: #e8e8e8;
     --border-color: #d1d5db;
     --border-strong: #9ca3af;
@@ -45,33 +47,21 @@ body {
     overflow: hidden;          /* body never scrolls; only the insert pane does */
 }
 
-.topbar {
-    padding: 10px 14px;
-    background: var(--bg-panel);
-    border-bottom: 1px solid var(--border-color);
-    display: flex;
-    align-items: baseline;
-    gap: 10px;
-}
-.topbar .title { font-weight: 600; font-size: 14px; }
-.topbar .doc-name { color: var(--text-secondary); font-size: 12px; }
-
 .sections {
     flex: 1;
     min-height: 0;             /* let flex children shrink instead of overflowing body */
-    padding: 12px;
+    padding: 8px;
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 10px;
     overflow: hidden;          /* scroll lives inside the insert pane, not here */
 }
 
-.card {
-    background: var(--bg-card);
-    border: 1px solid var(--border-color);
-    border-radius: 6px;
-    padding: 12px;
-    box-shadow: var(--shadow-card);
+/* Sections sit flat on the palette background, like groups in a command
+   dialog: no frame of their own, just a rule between them. */
+.card + .card {
+    border-top: 1px solid var(--border-color);
+    padding-top: 6px;
 }
 .card-header {
     display: flex;
@@ -92,9 +82,11 @@ body {
 .action-row { display: flex; flex-direction: column; gap: 4px; }
 .create-row {
     display: grid;
-    grid-template-columns: 1fr auto auto;
+    /* minmax(0, ...) lets the name field shrink below its intrinsic width, so
+       a narrow palette squeezes it instead of clipping the + button. */
+    grid-template-columns: minmax(0, 1fr) auto auto;
     gap: 6px;
-    align-items: center;
+    align-items: stretch;
 }
 
 input[type="text"], input[type="search"], select {
@@ -131,6 +123,13 @@ input[type="text"]:focus, input[type="search"]:focus, select:focus {
     color: #ffffff;
 }
 .btn.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+/* Glyph-only button: its name is in title / aria-label. */
+.btn-add {
+    width: 30px;
+    padding: 0;
+    font-size: 18px;
+    line-height: 1;
+}
 .btn:disabled,
 .btn.primary:disabled {
     opacity: 0.45;
@@ -202,7 +201,7 @@ input[type="text"]:focus, input[type="search"]:focus, select:focus {
 }
 
 .divider {
-    border-top: 1px dashed var(--border-color);
+    border-top: 1px solid var(--border-color);
     margin: 10px 0;
 }
 
@@ -213,10 +212,10 @@ input[type="text"]:focus, input[type="search"]:focus, select:focus {
 }
 
 .doc-card {
-    background: var(--bg-panel);
-    border: 1px solid var(--border-color);
+    background: transparent;
+    border: 1px solid transparent;   /* the thumbnail well is the only frame */
     border-radius: 4px;
-    padding: 6px;
+    padding: 3px;
     cursor: pointer;
     display: flex;
     flex-direction: column;
@@ -231,13 +230,13 @@ input[type="text"]:focus, input[type="search"]:focus, select:focus {
     width: 100%;
     aspect-ratio: 1 / 1;
     background: var(--bg-input);
-    border: 1px solid var(--border-color);
     border-radius: 3px;
     display: flex;
     align-items: center;
     justify-content: center;
     overflow: hidden;
 }
+body.light .doc-thumb { border: 1px solid var(--border-color); }
 .doc-thumb img {
     width: 100%;
     height: 100%;
@@ -305,7 +304,6 @@ input[type="text"]:focus, input[type="search"]:focus, select:focus {
     min-height: 0;             /* allow flex shrinking down to scroll region */
     display: flex;
     flex-direction: column;
-    padding-bottom: 6px;       /* slimmer footer so scroll has more room */
 }
 
 .tabs {
@@ -320,7 +318,8 @@ input[type="text"]:focus, input[type="search"]:focus, select:focus {
     color: var(--text-secondary);
     border: none;
     border-bottom: 2px solid transparent;
-    padding: 6px 14px;
+    padding: 6px 8px;
+    white-space: nowrap;       /* keep the count beside its label when narrow */
     font: inherit;
     font-size: 12px;
     font-weight: 500;
@@ -392,7 +391,7 @@ input[type="text"]:focus, input[type="search"]:focus, select:focus {
     display: flex;
     align-items: center;
     gap: 10px;
-    border-top: 1px dashed var(--border-color);
+    border-top: 1px solid var(--border-color);
     margin-top: 8px;
     padding-top: 8px;
 }

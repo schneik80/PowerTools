@@ -13,7 +13,7 @@ SolidWorks' Begin Assembly panel offers your open documents for insertion the mo
 - A design document must be active.
 - **Automatic launch** needs a new (unsaved), empty design with Assembly intent.
 - **Inserting** from the galleries needs the source document saved to a hub, in the same project as the assembly.
-- **Creating a component** needs a project active in the Data Panel. Without one the palette shows a *No target project* banner and disables **New Component**.
+- **Creating a component** needs a project active in the Data Panel. Without one the palette shows a *No target project* banner and disables the **+** (New Component) button.
 
 ## Where to find it
 
@@ -26,7 +26,7 @@ The button toggles the palette: select it to show, select it again to close. Clo
 
 ## How to use
 
-1. **Create a component.** Type a name, choose **Part**, **Hybrid** or **Assembly** (Part is the default) and select **New Component** or press **Enter**. An external component of that intent is created in the active document's folder when it is saved, or the project root when it is not, and added to the design.
+1. **Create a component.** Type a name, choose **Part**, **Hybrid** or **Assembly** (Part is the default) and select **+** or press **Enter**. An external component of that intent is created in the active document's folder when it is saved, or the project root when it is not, and added to the design.
 2. **Insert an open document.** On the **Open** tab, select a card. By default only top-level documents (the ones you opened yourself) are listed; tick **Show referenced children** to include the sub-assemblies and parts Fusion loaded as references. The document you are in is never listed.
 3. **Insert a recent document.** On the **Recent** tab, select a card. The list is the recents Fusion keeps for your account, newest first, with the count on the tab; the newest 40 are drawn and the filter box searches the rest.
 4. After an insert, Fusion selects the new occurrence, fits the view, and starts **Edit Initial Position** so you can place it. Selecting another card ends that first.

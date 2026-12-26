@@ -2,7 +2,6 @@
     'use strict';
 
     var ptInit = window.__ptInit || {
-        docName: '',
         theme: 'dark',
         openDocs: [],
         recentDocs: [],
@@ -125,11 +124,6 @@
     function applyTheme(theme) {
         document.body.classList.remove('dark', 'light');
         document.body.classList.add(theme === 'light' ? 'light' : 'dark');
-    }
-
-    function setDocName(name) {
-        var el = document.getElementById('docName');
-        if (el) el.textContent = name || '';
     }
 
     function send(action, payload) {
@@ -302,7 +296,7 @@
         if (btn) {
             btn.disabled = !hasProject;
             btn.title = hasProject
-                ? ''
+                ? 'New Component'
                 : 'No target project — select one in the Data Panel, then Re-check.';
         }
         // Restore the Re-check button from any transient "Checking…" state now
@@ -362,7 +356,6 @@
 
     // --- Initial paint from ptInit ---
     applyTheme(ptInit.theme);
-    setDocName(ptInit.docName);
     renderGallery('openGallery', 'openEmpty', ptInit.openDocs);
     setRecentDocs(ptInit.recentDocs);
     updateIntentLabel();
@@ -472,9 +465,7 @@
     window.fusionJavaScriptHandler = {
         handle: function (action, data) {
             try {
-                if (action === 'setDocumentName') {
-                    setDocName(data);
-                } else if (action === 'setTheme') {
+                if (action === 'setTheme') {
                     applyTheme(data);
                 } else if (action === 'setOpenDocs') {
                     var open = [];

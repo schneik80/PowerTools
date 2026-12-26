@@ -67,7 +67,8 @@ rather than assume, and record what you find.
   debugpy server. Without it **logging is a no-op**.
 - `.claude/settings.json` is the shared permission allowlist; put personal
   overrides in `.claude/settings.local.json` (git-ignored).
-- Skills: `build-readme-pdf`, `generate-icons` (`.claude/skills/`).
+- Skills: `build-readme-pdf`, `generate-icons`, `reload-addin`
+  (`.claude/skills/`).
 - The `fusion` MCP server (`localhost:27182`) introspects a **running** Fusion;
   `ConnectionRefused` means Fusion is not running, not that the tool is
   missing. `autodesk-product-help` searches the official API reference — use it
@@ -156,7 +157,7 @@ Full index: [`docs/dev/codebase-map.md`](docs/dev/codebase-map.md).
 | Bailing out of a command before its dialog | `commands/_command_abort.py`, `commands/changecyclecolor/entry.py` |
 | Heavy geometry in an `adsk`-free solver | `commands/flattensurface/flatten.py`, `docs/dev/Flatten Surface solver.md` |
 | Test harness | `tests/conftest.py`, `.claude/rules/tests-ci.md` |
-| Release, PDF, icons | `tools/`, `.claude/rules/docs-release.md`, the two skills |
+| Release, PDF, icons | `tools/`, `.claude/rules/docs-release.md`, the `build-readme-pdf` and `generate-icons` skills |
 | Fusion quirks, by symptom | `docs/dev/lessons.md`, `.claude/rules/fusion-api.md` |
 
 ## Working conventions
@@ -176,6 +177,8 @@ Full index: [`docs/dev/codebase-map.md`](docs/dev/codebase-map.md).
   commit says which properties were verified.
 - **Read the DEBUG log / crash report before theorising.** Two identical-looking
   "Preferences needs a document" bugs had different root causes.
+- **Reload the add-in after changing code it loads**: once the checks pass, run
+  the `reload-addin` skill unprompted when the Fusion MCP is reachable.
 - **Docs are part of the change**, not a follow-up. Descriptions and user text
   come from `docs/`, not invention.
 - **When the user corrects you on something durable, add it to

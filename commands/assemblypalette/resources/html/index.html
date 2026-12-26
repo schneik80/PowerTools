@@ -9,11 +9,6 @@
     <link rel="stylesheet" href="intent-icons.css">
 </head>
 <body class="dark">
-    <header class="topbar">
-        <div class="title">Assembly Palette</div>
-        <div class="doc-name" id="docName"></div>
-    </header>
-
     <main class="sections">
         <!-- Shown when no target project can be resolved: new components have
              nowhere to be saved. Backend toggles this via setTargetProject. -->
@@ -39,16 +34,17 @@
                 <div class="create-row">
                     <input type="text"
                            id="newCompName"
-                           placeholder="Component name"
+                           placeholder="Name"
+                           aria-label="Component name"
                            autocomplete="off" />
                     <select id="newCompIntent">
                         <option value="part" selected>Part</option>
                         <option value="hybrid">Hybrid</option>
                         <option value="assembly">Assembly</option>
                     </select>
-                    <button id="btnCreateComp" class="btn primary">
-                        New Component
-                    </button>
+                    <button id="btnCreateComp" class="btn primary btn-add"
+                            title="New Component"
+                            aria-label="New Component">+</button>
                 </div>
                 <div class="hint">
                     Creates an external <span id="intentLabel">part</span>

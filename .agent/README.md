@@ -45,7 +45,7 @@ yourself before editing the paths it covers.** Current rules:
 | `.claude/rules/palettes-html.md` | `commands/*/resources/html/**` |
 | `.claude/rules/docs-release.md` | `docs/**`, `README.md`, `README.pdf`, `tools/**` |
 
-Skills live in `.claude/skills/` (`build-readme-pdf`, `generate-icons`) and are
+Skills live in `.claude/skills/` (`build-readme-pdf`, `generate-icons`, `reload-addin`) and are
 invoked by name; they encode multi-step recipes that have a right order.
 
 ## Maintaining this

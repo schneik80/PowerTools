@@ -520,7 +520,7 @@ def _show_palette():
         isVisible=True,
         showCloseButton=True,
         isResizable=True,
-        width=420,
+        width=300,
         height=720,
         useNewWebBrowser=True,
     )
@@ -535,10 +535,8 @@ def _show_palette():
 
 
 def _gather_palette_state() -> dict:
-    doc = app.activeDocument
     folder = cache.resolve_target_folder(CMD_NAME)
     return {
-        "docName": getattr(doc, "name", ""),
         "theme": _theme_str(),
         "showChildren": _show_children,
         "openDocs": _list_open_docs(),
@@ -616,7 +614,6 @@ def _write_intent_icons_css() -> None:
 
 def _send_palette_init(palette: adsk.core.Palette):
     state = _gather_palette_state()
-    palette.sendInfoToHTML("setDocumentName", state["docName"])
     palette.sendInfoToHTML("setTheme", state["theme"])
     palette.sendInfoToHTML("setOpenDocs", json.dumps(state["openDocs"]))
     palette.sendInfoToHTML("setRecentDocs", json.dumps(state["recentDocs"]))

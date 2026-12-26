@@ -293,7 +293,7 @@ box; the Windows paths differ.
 | [`debugging.md`](debugging.md), [`release.md`](release.md) | Developers | Attaching a debugger; how a release is cut and what ships. |
 | [Custom graphics that stay painted](Custom%20graphics%20that%20stay%20painted.md), [Insert and position a component from a palette](Insert%20and%20position%20a%20component%20from%20a%20palette.md) | Developers | Fusion API recipes. |
 | [Flatten Surface solver](Flatten%20Surface%20solver.md), [Flatten Surface research](Flatten%20Surface%20research.md) | Developers | The worked example of a pure-Python geometry solver behind a command, and its method background. |
-| [`/AGENTS.md`](../../AGENTS.md) + `.claude/` | AI agents | Entry point (loaded via `CLAUDE.md`), the non-negotiable rules, path-scoped `.claude/rules/`, and the `build-readme-pdf` / `generate-icons` skills. Tracked, but stripped from the release. |
+| [`/AGENTS.md`](../../AGENTS.md) + `.claude/` | AI agents | Entry point (loaded via `CLAUDE.md`), the non-negotiable rules, path-scoped `.claude/rules/`, and the `build-readme-pdf` / `generate-icons` / `reload-addin` skills. Tracked, but stripped from the release. |
 | [`/.agent/`](../../.agent/README.md) | AI agents, developers | Tool-neutral guidance: the [symptom index](../../.agent/symptom-index.md), the [environment reference](../../.agent/environment.md) (per-device commands, Fusion paths, crash dumps, MCP), and the [workflow conventions](../../.agent/workflow.md). Tracked, stripped from the release. |
 
 ---

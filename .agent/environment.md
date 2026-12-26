@@ -282,6 +282,9 @@ reads as an OAuth server and reports as "Dynamic Client Registration rejected
 to `http://127.0.0.1:27182/mcp` initialises normally. If the URL in
 `~/.claude.json` says `localhost`, change it and restart the session.
 
+It can also reload the add-in after an edit: see the
+[`reload-addin` skill](../.claude/skills/reload-addin/SKILL.md).
+
 That server is the only way to verify anything against a real Fusion: the test
 suite stubs `adsk` with `MagicMock`, so **it proves pure logic only**. Say
 "not yet exercised in Fusion" in the commit when that is true — and it is

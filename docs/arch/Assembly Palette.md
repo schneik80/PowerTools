@@ -6,7 +6,7 @@
 |---|---|
 | **Command ID** | none — this is a palette. Its launch button is `LAUNCH_CMD_ID = "PTAT_assemblyPalette"`; the palette id is `config.assembly_palette_id` |
 | **Registry** | group `assembly` (`Assembly`); enabled by default. `settings_store.RENAMED_COMMANDS` maps the former key `assemblyintent` to this module so stored preferences carry over |
-| **UI location** | Launch button in two places (`LAUNCH_PLACEMENTS`): ASSEMBLY tab › INSERT panel (`InsertAssemblePanel`, created if missing, positioned after `PTAT_insertSTEP`) and SOLID tab › ASSEMBLE panel (`AssemblePanel`, Fusion's own, looked up only, after `FusionCreateNewComponentCommand`). Palette docked left, 420 × 720. Also pops automatically for a new, empty, unsaved Assembly-intent document |
+| **UI location** | Launch button in two places (`LAUNCH_PLACEMENTS`): ASSEMBLY tab › INSERT panel (`InsertAssemblePanel`, created if missing, positioned after `PTAT_insertSTEP`) and SOLID tab › ASSEMBLE panel (`AssemblePanel`, Fusion's own, looked up only, after `FusionCreateNewComponentCommand`). Palette docked left, 300 × 720. Also pops automatically for a new, empty, unsaved Assembly-intent document |
 | **Files** | `commands/assemblypalette/entry.py`; `resources/html/index.html`, `app.js`, `style.css`; generated per open and git-ignored: `resources/html/init.js`, `resources/html/intent-icons.css` |
 | **Shared helpers** | [`ptutil.add_handler`](architecture.md#event_utils); [`ptutil.log`, `handle_error`, `pump_events_for`](architecture.md#general_utils); [`cache_utils.resolve_target_folder`, `target_project_label`, `get_active_project`](architecture.md#cache_utils); [`recents_utils`](architecture.md#recents_utils) (`THUMB_DIR`, `design_intent`, `intent_name`, `list_recent`, `touch_recent`, `remember_recent_if_eligible`, `cached_thumbnail_data_url`, `render_thumbnail_for_doc`, `store_thumbnail_object`, `png_to_data_url`); [`intent_icons.write_stylesheet`](architecture.md#intent_icons); [`config`](architecture.md#config) |
 | **Tests** | `tests/test_assemblypalette_open_docs.py`, `tests/test_assemblypalette_thumbnails.py`, `tests/test_assemblypalette_edit_initial_position.py`, `tests/test_assemblypalette_fasteners.py`, `tests/test_assemblypalette_builder_gate.py` |
@@ -53,13 +53,13 @@ later main-loop turn through a timer-fired custom event.
   `palettes.add(...)`, handlers `closed -> _palette_closed`,
   `navigatingURL -> _palette_navigating`, `incomingFromHTML -> _palette_incoming`,
   re-dock left if floating, `isVisible = True`.
-- `_gather_palette_state()`: `docName`, `theme` (`_theme_str`, Device theme via
+- `_gather_palette_state()`: `theme` (`_theme_str`, Device theme via
   `_os_is_dark`), `showChildren`, `openDocs` (`_list_open_docs`), `recentDocs`
   (`_list_recent_docs`), `hasTargetProject` / `targetProject`
   (`cache.resolve_target_folder`, `cache.target_project_label`),
   `activeDocSaved` (`_active_doc_is_saved`, reads only `isSaved`).
 - The page paints from `window.__ptInit`, then sends `htmlReady`; the backend
-  answers with `_send_palette_init` (`setDocumentName`, `setTheme`,
+  answers with `_send_palette_init` (`setTheme`,
   `setOpenDocs`, `setRecentDocs`, `setTargetProject`, `setActiveDocSaved`),
   because the embedded browser on Windows can serve a cached `init.js`.
 - `_palette_incoming` actions (every one sets `returnData = "OK"`):
@@ -364,7 +364,7 @@ The reason is recorded under Learnings.
   back into the palette while Edit Initial Position was open is what crashed;
   (4) guard `addByInsert` itself, since `_pending_finish` is set only after it
   returns; (5) log through `ptutil.log` (`_diag` wraps it) so decisions reach
-  `cache/powertools-debug.log`. Push only `setDocumentName` / `setOpenDocs` /
+  `cache/powertools-debug.log`. Push only `setOpenDocs` /
   `setRecentDocs` (never `setTargetProject`, a cloud call), look the palette up
   by id first (`PowerTools.stop()` clears handlers before `commands.stop()`),
   and on `documentClosing` exclude the closing document by `DataFile` id. The
