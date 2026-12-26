@@ -71,11 +71,20 @@
         return null;
     }
 
+    var CHEVRON = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4 10 8 6 12"/></svg>';
+
+    function iconName(row) {
+        if (row.level === 1) return "folder";
+        if (row.level === 3) return "component";
+        var joint = row.item.kind === "joints" || row.item.kind === "asBuiltJoints";
+        return joint ? row.item.detail : row.item.kind;
+    }
+
     function renderRow(row) {
         var n = el("div", "row");
         n.dataset.id = row.id;
         n.id = "row-" + row.id;
-        n.style.paddingLeft = (row.level - 1) * 14 + "px";
+        n.style.paddingLeft = (row.level - 1) * 16 + "px";
         n.setAttribute("role", "treeitem");
         n.setAttribute("aria-level", row.level);
         n.setAttribute("aria-selected", row.id === picked);
@@ -84,7 +93,10 @@
         if (row.level === 3) n.classList.add("component");
         if (row.id === picked) n.classList.add("selected");
         if (row.id === cursor) n.classList.add("cursor");
-        n.appendChild(el("span", "twisty", row.children ? (isOpen(row) ? "▾" : "▸") : ""));
+        var twisty = el("span", "twisty" + (row.children && isOpen(row) ? " open" : ""));
+        if (row.children) twisty.innerHTML = CHEVRON;
+        n.appendChild(twisty);
+        n.insertAdjacentHTML("beforeend", relationshipIcon(iconName(row)));
         n.appendChild(el("span", "name", row.name));
         n.appendChild(el("span", "detail", row.detail || ""));
         var label = row.item && stateLabel(row.item);
@@ -147,7 +159,7 @@
         var n = e.target.closest(".row");
         var row = n && rowById(n.dataset.id);
         if (!row) return;
-        if (e.target.classList.contains("twisty") && row.children) {
+        if (e.target.closest(".twisty") && row.children) {
             cursor = row.id;
             toggle(row);
         } else pick(row);
@@ -346,6 +358,17 @@
         e.preventDefault();
         setSplit(treeEl.getBoundingClientRect().bottom + step);
     });
+
+    function setAll(value) {
+        (state.tree || []).forEach(function (group) {
+            open["g:" + group.key] = value;
+            group.items.forEach(function (item) { open[item.key] = value; });
+        });
+        if (!rowById(cursor)) cursor = "";
+        renderTree();
+    }
+    $("expandAll").addEventListener("click", function () { setAll(true); });
+    $("collapseAll").addEventListener("click", function () { setAll(false); });
 
     $("refresh").addEventListener("click", function () { showError(""); send("refresh"); });
 

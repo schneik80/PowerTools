@@ -8,7 +8,9 @@
 <body class="dark">
     <div class="toolbar">
         <span id="summary" role="status"></span>
-        <button id="refresh" class="icon-btn" aria-label="Refresh">&#x21bb;</button>
+        <button id="expandAll" class="icon-btn" aria-label="Expand all"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6 8 2.5 12 6 M4 10 8 13.5 12 10"/></svg></button>
+        <button id="collapseAll" class="icon-btn" aria-label="Collapse all"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5 8 6 12 2.5 M4 13.5 8 10 12 13.5"/></svg></button>
+        <button id="refresh" class="icon-btn" aria-label="Refresh"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8A5 5 0 1 1 11.2 4.2 M11.6 1.6V4.6H8.6"/></svg></button>
     </div>
     <div id="progress" class="progress" hidden>
         <div id="progressText"></div>
@@ -23,6 +25,7 @@
 
     <!-- Generated when the palette opens; carries the first paint. -->
     <script src="init.js"></script>
+    <script src="icons.js"></script>
     <script src="app.js"></script>
 </body>
 </html>

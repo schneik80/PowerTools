@@ -20,10 +20,10 @@ In Fusion these are spread across the browser and the timeline, and a capture po
 
 1. Select **Assembly Relationships**. The palette opens with the tree above and an empty properties area below.
 2. Select a relationship. It is highlighted in the graphics, the browser and the timeline, together with the components it affects, and its properties are shown below.
-3. Expand a relationship to see its components. Select one to highlight only that component.
+3. Select the arrow beside a relationship to see its components. Select one to highlight only that component.
 4. Change a property. Press **Enter** or leave the field to apply it, or **Esc** to put the old value back. Dimensions accept expressions, such as `width / 2`.
 
-Drag the line between the two areas to resize them. The arrow keys move through the tree and **Enter** selects. The palette follows the active document and updates as you work; the button at the top right reads the document again.
+Drag the line between the two areas to resize them. The tree works like the browser: each kind of relationship and each joint type has its own icon, and the first two buttons at the top right expand or collapse everything. The arrow keys move through the tree and **Enter** selects. The palette follows the active document and updates as you work; the last button at the top right reads the document again.
 
 A progress bar appears only when the document is large enough for the list to take about a second or more.
 
