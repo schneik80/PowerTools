@@ -19,10 +19,20 @@ say the change is not yet exercised in Fusion and carry on. Do not start Fusion.
 
 ## Steps
 
-The tool is the Fusion MCP's `fusion_mcp_execute` (its server prefix differs
-per device) with `featureType: "script"`.
+Send each script on stdin to `fusion_script.py` beside this file, run from the
+repository root. It uses the Fusion MCP's `fusion_mcp_execute` over a new
+connection and gives up after 25 s:
 
-1. **Reload.** Set `ROOT` to the add-in's folder. Leave `readOnly` off.
+```bash
+python .claude/skills/reload-addin/fusion_script.py --read-only < script.py
+```
+
+Don't use the app's own `fusion_mcp_execute` tool here. After a Fusion restart
+its connection can be stale while it still reads as connected, and a call then
+hangs with no time limit. `no answer` (exit 2) means Fusion is not running, is
+busy or has its MCP off: say so and stop; don't keep retrying.
+
+1. **Reload.** Set `ROOT` to the add-in's folder. Leave `--read-only` off.
 
    ```python
    import adsk.core
@@ -41,7 +51,7 @@ per device) with `featureType: "script"`.
        print("queued:", addin.run())
    ```
 
-2. **Verify in a second call**, with `readOnly: true`. `run()` only queues the
+2. **Verify in a second call**, with `--read-only`. `run()` only queues the
    start, so `isRunning` is still False inside the script that called it. If it
    prints `False 0`, wait a few seconds and ask again (seen to take up to 8 s).
 
@@ -71,7 +81,7 @@ per device) with `featureType: "script"`.
 ## Rules
 
 - **A command dialog is open**: Fusion refuses the script. Ask the user to
-  finish or cancel it, then retry. Never set `readOnly: true` on the reload to
+  finish or cancel it, then retry. Never pass `--read-only` on the reload to
   get past the check -- that is their work in progress.
 - **`ROOT` must be the folder Fusion loads.** Code in a git worktree is not
   what is running; reloading then tests the old code. Say so instead.
