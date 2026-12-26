@@ -3,7 +3,7 @@ paths:
   - "commands/*/resources/html/**"
 ---
 
-# HTML palettes (assemblybuilder, assemblypalette, dochistory, preferences, teamaddins)
+# HTML palettes (assemblybuilder, assemblypalette, assemblyrelationships, dochistory, preferences, teamaddins)
 
 - **`init.js` and `intent-icons.css` are generated** when a palette opens
   (git-ignored by glob). Never hand-edit or commit them; the Python side

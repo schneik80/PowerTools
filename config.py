@@ -548,6 +548,9 @@ preferences_palette_id = (
 team_addins_palette_id = (
     f"{COMPANY_NAME.replace(' ', '_')}_{ADDIN_NAME}_team_addins_palette"
 )
+assembly_relationships_palette_id = (
+    f"{COMPANY_NAME.replace(' ', '_')}_{ADDIN_NAME}_assembly_relationships_palette"
+)
 document_history_palette_id = (
     f"{COMPANY_NAME.replace(' ', '_')}_{ADDIN_NAME}_document_history_palette"
 )

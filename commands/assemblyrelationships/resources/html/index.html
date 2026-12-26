@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Assembly Relationships</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="dark">
+    <div class="toolbar">
+        <span id="summary" role="status"></span>
+        <button id="refresh" class="icon-btn" aria-label="Refresh">&#x21bb;</button>
+    </div>
+    <div id="progress" class="progress" hidden>
+        <div id="progressText"></div>
+        <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"
+             aria-label="Reading relationships"><div id="progressFill"></div></div>
+    </div>
+    <div id="tree" class="pane tree" role="tree" aria-label="Relationships" tabindex="0"></div>
+    <div id="splitter" class="splitter" role="separator" aria-orientation="horizontal"
+         aria-label="Resize the panes" tabindex="0"></div>
+    <div id="error" class="error" role="alert" hidden></div>
+    <div id="props" class="pane props" aria-label="Properties"></div>
+
+    <!-- Generated when the palette opens; carries the first paint. -->
+    <script src="init.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,180 @@
+/* Same palette as the Assembly Palette: sampled from Fusion so the page is
+   seamless with the frame around it. */
+:root {
+    --bg-primary: #3C4454;
+    --bg-panel: #3C4454;
+    --bg-card: #3C4454;
+    --bg-input: #202831;
+    --bg-hover: #4a5364;
+    --border-color: #596573;
+    --border-strong: #75818f;
+    --text-primary: #ffffff;
+    --text-secondary: #c5cdd8;
+    --text-muted: #a9b4c2;
+    --accent: #0696d7;
+    --accent-hover: #0aa3e8;
+    --warning: #d69e2e;
+}
+
+body.light {
+    --bg-primary: #f4f4f4;
+    --bg-panel: #ffffff;
+    --bg-card: #ffffff;
+    --bg-input: #ffffff;
+    --bg-hover: #e8e8e8;
+    --border-color: #d1d5db;
+    --border-strong: #9ca3af;
+    --text-primary: #333333;
+    --text-secondary: #555555;
+    --text-muted: #888888;
+    --accent: #0696d7;
+    --accent-hover: #0580b8;
+    --warning: #b7791f;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body {
+    font-family: 'Montserrat', Helvetica, Arial, sans-serif;
+    font-size: 12px;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding: 8px;
+}
+
+.toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 4px;
+    color: var(--text-secondary);
+}
+.icon-btn {
+    width: 24px;
+    height: 24px;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    background: none;
+    color: var(--text-primary);
+    font-size: 15px;
+    line-height: 1;
+    cursor: pointer;
+}
+.icon-btn:hover { background: var(--bg-hover); }
+
+.progress { padding: 4px 0 8px; color: var(--text-secondary); }
+.bar {
+    height: 4px;
+    margin-top: 4px;
+    border-radius: 2px;
+    background: var(--bg-input);
+    overflow: hidden;
+}
+#progressFill { height: 100%; width: 0; background: var(--accent); transition: width 0.1s linear; }
+
+.pane { min-height: 60px; overflow-x: hidden; overflow-y: auto; }
+.tree { flex: 0 0 55%; border-top: 1px solid var(--border-color); padding-top: 4px; }
+.props { flex: 1 1 0; }
+.splitter { flex: 0 0 9px; cursor: row-resize; display: flex; align-items: center; }
+.splitter::before { content: ""; flex: 1; height: 1px; background: var(--border-color); }
+.splitter:hover::before, .splitter:focus::before { background: var(--accent); height: 2px; }
+
+.row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 22px;
+    padding-right: 4px;
+    border-radius: 3px;
+    white-space: nowrap;
+    cursor: pointer;
+}
+.row:hover { background: var(--bg-hover); }
+.row.selected { background: var(--accent); color: #ffffff; }
+.row.selected .detail, .row.selected .state { color: #ffffff; }
+.row.group { font-weight: 600; }
+.row .name { flex: 0 1 auto; min-width: 40px; overflow: hidden; text-overflow: ellipsis; }
+.row .detail {
+    flex: 1 1 0;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--text-muted);
+}
+.row .state { flex: none; color: var(--text-muted); font-size: 11px; }
+.row .state.bad { color: var(--warning); }
+.row.dim .name { color: var(--text-muted); }
+.row.dim.selected .name { color: #ffffff; }
+.row.component { color: var(--text-secondary); min-height: 20px; }
+.twisty { flex: none; width: 16px; text-align: center; color: var(--text-secondary); font-size: 10px; }
+.tree:focus { outline: none; }
+.tree:focus .row.cursor { box-shadow: inset 0 0 0 1px var(--accent-hover); }
+.tree:focus .row.cursor.selected { box-shadow: inset 0 0 0 1px #ffffff; }
+
+.message { padding: 12px 4px; color: var(--text-secondary); line-height: 1.5; }
+.error {
+    margin-bottom: 6px;
+    padding: 6px 8px;
+    border-left: 3px solid var(--warning);
+    background: var(--bg-input);
+    line-height: 1.4;
+}
+
+.props h2 {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 8px 0 4px;
+    border-bottom: 1px solid var(--border-color);
+    overflow-wrap: anywhere;
+}
+.props h2:first-child { padding-top: 0; }
+.props table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.props th {
+    width: 42%;
+    text-align: left;
+    font-weight: 400;
+    color: var(--text-secondary);
+    padding: 3px 6px 3px 0;
+    vertical-align: middle;
+    overflow-wrap: anywhere;
+}
+.props td { padding: 3px 0; overflow-wrap: anywhere; line-height: 1.4; }
+.props .note { color: var(--text-muted); font-size: 11px; margin-left: 4px; }
+.field { display: flex; align-items: center; }
+.props input[type="text"] {
+    flex: 1 1 0;
+    min-width: 0;
+    background: var(--bg-input);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    padding: 3px 6px;
+    font: inherit;
+}
+.props input[type="text"]:focus { outline: none; border-color: var(--accent); }
+.props input[type="checkbox"] { accent-color: var(--accent); width: 14px; height: 14px; vertical-align: middle; }
+.btn {
+    margin: 8px 0;
+    padding: 5px 12px;
+    background: var(--accent);
+    color: #ffffff;
+    border: none;
+    border-radius: 4px;
+    font: inherit;
+    cursor: pointer;
+}
+.btn:hover { background: var(--accent-hover); }
+.icon-btn:focus-visible, .btn:focus-visible, .props input[type="checkbox"]:focus-visible {
+    outline: 1px solid var(--accent-hover);
+    outline-offset: 1px;
+}
+
+/* -webkit- only: setting scrollbar-width or scrollbar-color would make
+   Chromium ignore these. */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }

@@ -63,6 +63,7 @@ are not repeated per row.
 | assembly | `assemblybuilder` | `Assembly Builder.md` | `sysml_import.py` | `test_assemblybuilder_sysml_import.py` | palette; imports a SysML v2 physical view (inverse of `exportsysml`) |
 | assembly | `insertSTEP` | `Insert Step.md` | — | — | Assembly INSERT panel; must start before `assemblypalette` |
 | assembly | `assemblypalette` | `Assembly Palette.md` | — | `test_assemblypalette_{builder_gate,edit_initial_position,fasteners,open_docs,thumbnails}.py` | palette; launch button `PTAT_assemblyPalette`; Timer -> custom event twice; renamed from `assemblyintent` (`RENAMED_COMMANDS`) |
+| assembly | `assemblyrelationships` | `Assembly Relationships.md` | `model.py` | `test_assemblyrelationships_model.py` | palette; Timer -> custom event work queue; `relations.py` holds the API side |
 | assembly | `assemblystats` | `Assembly Statistics.md` | — | — | |
 | assembly | `getandupdate` | `Get and Update.md` | — | — | ships disabled |
 | assembly | `bottomupupdate` | `Bottom-Up Update.md` (+ `Bottom-Up Update Dependency Ordering.md`) | `document_dag.py` | `test_bottomupupdate_*.py` (9 files) | pumped waits, handle re-acquisition, autosave suspend |
@@ -162,7 +163,7 @@ architecture document. One line each:
 
 | Location | Example command |
 |---|---|
-| Power Tools panel (Design > Tools tab), created by `_ui_bootstrap` | `assemblystats` |
+| Power Tools panel (Design > Tools tab), created by `_ui_bootstrap` | `assemblyrelationships`, `assemblystats` |
 | QAT File dropdown (`FileSubMenuCommand`) | `preferences` (retry), `openrecent` (flyout), `scriptsmanager`, `closealldocuments`, `refresh`, `exportsysml` |
 | QAT top-level dropdown | `favorites` |
 | QATRight Share flyout (`shareDropMenu`) | `shareDocument` and the other Share commands |
@@ -174,7 +175,7 @@ architecture document. One line each:
 | Inspect panels, discovered (`_inspect_panels`) | `measurepath`, `matchunits` |
 | Marking (right-click) menu | `changecyclecolor` |
 | Assembly INSERT panel | `insertSTEP`, `assemblypalette` launch button |
-| Palettes (`config.*_palette_id`) | `assemblybuilder`, `assemblypalette`, `dochistory`, `preferences`, `teamaddins` |
+| Palettes (`config.*_palette_id`) | `assemblybuilder`, `assemblypalette`, `assemblyrelationships`, `dochistory`, `preferences`, `teamaddins` |
 
 Built-in tabs and panels are never deleted; only our controls and our own
 panels are.

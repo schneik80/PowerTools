@@ -35,6 +35,7 @@ its place, Tests, and an optional Learnings section at the end.
 - [Assembly Builder](Assembly%20Builder.md)
 - [Insert Step](Insert%20Step.md)
 - [Assembly Palette](Assembly%20Palette.md)
+- [Assembly Relationships](Assembly%20Relationships.md)
 - [Assembly Statistics](Assembly%20Statistics.md)
 - [Get and Update](Get%20and%20Update.md)
 - [Bottom-Up Update](Bottom-Up%20Update.md)

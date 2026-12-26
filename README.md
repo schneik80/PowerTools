@@ -52,6 +52,7 @@ Most commands live on the **Utilities** tab of the Design workspace, in the **Po
 | [Assembly Builder](./docs/Assembly%20Builder.md) | Design › Utilities › Power Tools | Design an assembly hierarchy in a visual node editor, then generate every external component with the right design intent in one step. Imports a SysML v2 physical view. |
 | [Assembly Palette](./docs/Assembly%20Palette.md) | Design › Assembly › Insert | Quick-start palette for a new assembly: create components in place, insert from thumbnails of open and recent documents, hand off to Assembly Builder, Global Parameters and Fasteners. |
 | [Insert STEP File](./docs/Insert%20Step.md) | Design › Assembly › Insert | Insert a STEP file from disk as a component of the active design, with no upload first. |
+| [Assembly Relationships](./docs/Assembly%20Relationships.md) | Design › Utilities › Power Tools | List the constraints, joints, capture positions, motion relationships and contact sets defined in the active document, highlight what each one affects, and edit its properties. |
 | [Assembly Statistics](./docs/Assembly%20Statistics.md) | Design › Utilities › Power Tools | Component counts, nesting depth and joint counts for the active design. |
 | [Get and Update](./docs/Get%20and%20Update.md) | Quick Access Toolbar | Get all latest versions and update all assembly contexts in one click. Off by default. |
 | [Bottom-up Update](./docs/Bottom-Up%20Update.md) | Design › Utilities › Power Tools | Open, update, rebuild and save every referenced document from the leaves up, with a resumable log. |

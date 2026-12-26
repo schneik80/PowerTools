@@ -329,6 +329,19 @@ its units check on it. Every document-event handler therefore opens with
 (`args.document is app.activeDocument`) never matches across wrappers and is
 not a substitute. -- #11
 
+- **Setting `Joint.isFlipped` from the API corrupts Fusion's heap.** It is only
+  accepted with the timeline marker before the joint, and a bare `rollTo(True)`,
+  set, `moveToEnd()` loop crashed Fusion 2707.1.38 (`G16Win`, production) with
+  `0xc0000374` on round 2, no add-in code involved (9 to 20 through the palette). The fault shows
+  up later in an unrelated module, so the stack misleads: isolate by running one
+  kind of edit at a time. Assembly Relationships shows the value read only.
+- **`Timeline.item(i)` and `TimelineObject.index` cost time proportional to the
+  whole timeline** (0.75 ms a call at 789 objects), so a loop over the timeline
+  is quadratic. Read `Component.joints` and its siblings instead; they hold the
+  same objects.
+- **Rolling the timeline marker discards uncaptured component moves without a
+  prompt.** Check `design.snapshots.hasPendingSnapshot` first and refuse.
+
 ---
 
 ## Dialogs, selections, custom graphics

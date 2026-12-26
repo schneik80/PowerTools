@@ -73,6 +73,7 @@ ICON_SETS = (
     IconSet("measurepath", THEME_VARIANTS, None),
     IconSet("flattensurface", THEME_VARIANTS, None),
     IconSet("dochistory", ALL_VARIANTS, None),
+    IconSet("assemblyrelationships", ALL_VARIANTS, None),
     IconSet("matchunits", ALL_VARIANTS, None),
     IconSet("matchunits", ALL_VARIANTS, None, subfolder="mismatch"),
 )
