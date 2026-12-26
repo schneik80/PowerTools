@@ -155,6 +155,19 @@ body {
     overflow-wrap: anywhere;
 }
 .props h2:first-child { padding-top: 0; }
+.fold {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    width: 100%;
+    border: none;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+.fold:hover { background: var(--bg-hover); }
 .props table { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .props th {
     width: 42%;
@@ -191,7 +204,7 @@ body {
     cursor: pointer;
 }
 .btn:hover { background: var(--accent-hover); }
-.icon-btn:focus-visible, .btn:focus-visible, .props input[type="checkbox"]:focus-visible {
+.icon-btn:focus-visible, .fold:focus-visible, .btn:focus-visible, .props input[type="checkbox"]:focus-visible {
     outline: 1px solid var(--accent-hover);
     outline-offset: 1px;
 }

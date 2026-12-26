@@ -91,10 +91,14 @@ itself was exercised in Fusion by lowering the threshold.
   `Selections.Add` text command selects it, does not light up the timeline, and
   was followed by a crash. Do not use it.
 
+## Referenced components
+
+Skipped through `Occurrence.isReferencedComponent`. The owner confirmed on a
+real assembly with referenced components (55 relationships, scanned in 12 ms;
+G16Win, production, 2026-12-26) that relationships inside them are not listed.
+
 ## Not yet exercised
 
-- Assemblies with referenced (external) components. They are skipped by
-  `Occurrence.isReferencedComponent`.
 - macOS, and the pre-production channel.
 - Whether analyzing a capture marks a clean, saved document as modified.
 

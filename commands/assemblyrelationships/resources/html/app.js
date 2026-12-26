@@ -15,6 +15,7 @@
     var picked = "";           // id of the highlighted row (item or component)
     var cursor = "";           // id of the row the keyboard is on
     var open = {};             // row id -> expanded? (absent = default)
+    var folded = {};           // section title -> collapsed? (kept from row to row)
     var found = {};            // capture key -> components its analysis found
     var waiting = null;        // timer that shows "Reading..." if Fusion is slow
 
@@ -227,6 +228,25 @@
         send("edit", { key: props.key, prop: row.prop, value: value });
     }
 
+    // The heading of a section, which shows or hides *content*.
+    function renderHeading(title, content) {
+        var h = el("h2"), b = el("button", "fold");
+        b.type = "button";
+        var arrow = el("span", "twisty");
+        arrow.innerHTML = CHEVRON;
+        b.appendChild(arrow);
+        b.appendChild(el("span", "", title));
+        function show() {
+            content.hidden = !!folded[title];
+            arrow.classList.toggle("open", !folded[title]);
+            b.setAttribute("aria-expanded", !folded[title]);
+        }
+        b.addEventListener("click", function () { folded[title] = !folded[title]; show(); });
+        show();
+        h.appendChild(b);
+        return h;
+    }
+
     function renderProps() {
         var all = document.createDocumentFragment();
         if (!props) {
@@ -236,9 +256,11 @@
             return;
         }
         props.sections.forEach(function (section) {
-            all.appendChild(el("h2", "", section.title));
+            var content = el("div");
+            all.appendChild(renderHeading(section.title, content));
+            all.appendChild(content);
             if (!section.rows.length) {
-                all.appendChild(el("div", "message", section.empty || ""));
+                content.appendChild(el("div", "message", section.empty || ""));
                 return;
             }
             var table = el("table"), body = el("tbody");
@@ -250,7 +272,7 @@
                 body.appendChild(tr);
             });
             table.appendChild(body);
-            all.appendChild(table);
+            content.appendChild(table);
         });
         if (props.analyze) {
             all.appendChild(el("div", "message",
